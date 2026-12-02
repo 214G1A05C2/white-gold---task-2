@@ -3,12 +3,20 @@ import "server-only";
 import { findCity, getCity, type CityId } from "./cities";
 import type { Rating, SlotRecommendation } from "./forecast-types";
 import { compareForecastToBooking } from "./forecast-trend";
+import {
+  deleteLocalShowing,
+  insertLocalShowing,
+  isLocalShowingsStoreEnabled,
+  listLocalShowings,
+  type LocalShowingRow,
+} from "./local-showings-store";
 import { buildSlotLookup } from "./recommend";
 import { RATING_LABELS } from "./rating";
 import type {
   BookedSnapshot,
   SavedShowing,
   ShowingsResponse,
+  ShowingsStorage,
 } from "./showings-types";
 import { getSlot, isSlotStartHour } from "./slots";
 import { getSupabaseAdmin } from "./supabase";
@@ -103,25 +111,41 @@ export async function listUpcomingShowings(
   now: Date = new Date(),
 ): Promise<ShowingsResponse> {
   const supabase = getSupabaseAdmin();
-  if (!supabase) throw new StorageNotConfiguredError();
+  const useLocalStore = !supabase && isLocalShowingsStoreEnabled();
+  if (!supabase && !useLocalStore) throw new StorageNotConfiguredError();
 
   const today = torontoDateKey(now);
-  const { data, error } = await supabase
-    .from("showings")
-    .select(
-      "id, property_address, city_id, showing_date, slot_start_hour, agent_name, booked_score, booked_rating, booked_reason, booked_weather, created_at",
-    )
-    .gte("showing_date", today)
-    .order("showing_date", { ascending: true })
-    .order("slot_start_hour", { ascending: true })
-    .limit(100);
+  let rows: ShowingRow[];
 
-  if (error) {
-    console.error("[showings] list failed:", error.message);
-    throw new StorageError();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("showings")
+      .select(
+        "id, property_address, city_id, showing_date, slot_start_hour, agent_name, booked_score, booked_rating, booked_reason, booked_weather, created_at",
+      )
+      .gte("showing_date", today)
+      .order("showing_date", { ascending: true })
+      .order("slot_start_hour", { ascending: true })
+      .limit(100);
+
+    if (error) {
+      console.error("[showings] list failed:", error.message);
+      throw new StorageError();
+    }
+    rows = (data ?? []) as ShowingRow[];
+  } else {
+    try {
+      const localRows: LocalShowingRow[] = await listLocalShowings(today);
+      rows = localRows;
+    } catch (error) {
+      console.error(
+        "[showings] local store read failed:",
+        error instanceof Error ? error.message : error,
+      );
+      throw new StorageError("Local showing storage is unavailable.");
+    }
   }
 
-  const rows = (data ?? []) as ShowingRow[];
   const validRows = rows.filter(
     (row) =>
       findCity(row.city_id) !== undefined && isSlotStartHour(row.slot_start_hour),
@@ -180,12 +204,14 @@ export async function listUpcomingShowings(
   return {
     showings,
     generatedAt: now.toISOString(),
+    storage: supabase ? "supabase" : "local",
   };
 }
 
 export interface CreateShowingResult {
   id: string;
   forecastSaved: boolean;
+  storage: ShowingsStorage;
 }
 
 export async function createShowing(
@@ -193,7 +219,8 @@ export async function createShowing(
   now: Date = new Date(),
 ): Promise<CreateShowingResult> {
   const supabase = getSupabaseAdmin();
-  if (!supabase) throw new StorageNotConfiguredError();
+  const useLocalStore = !supabase && isLocalShowingsStoreEnabled();
+  if (!supabase && !useLocalStore) throw new StorageNotConfiguredError();
 
   const city = getCity(input.cityId);
   const slot = getSlot(input.startHour);
@@ -223,9 +250,37 @@ export async function createShowing(
     );
   }
 
-  const { data, error } = await supabase
-    .from("showings")
-    .insert({
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("showings")
+      .insert({
+        property_address: input.propertyAddress,
+        city_id: input.cityId,
+        showing_date: input.showingDate,
+        slot_start_hour: input.startHour,
+        agent_name: input.agentName,
+        booked_score: current?.score ?? null,
+        booked_rating: current?.rating ?? null,
+        booked_reason: current?.reason ?? null,
+        booked_weather: bookedWeather,
+      })
+      .select("id")
+      .single<{ id: string }>();
+
+    if (error || !data) {
+      console.error("[showings] insert failed:", error?.message);
+      throw new StorageError();
+    }
+
+    return {
+      id: data.id,
+      forecastSaved: current !== null,
+      storage: "supabase",
+    };
+  }
+
+  try {
+    const id = await insertLocalShowing({
       property_address: input.propertyAddress,
       city_id: input.cityId,
       showing_date: input.showingDate,
@@ -235,24 +290,38 @@ export async function createShowing(
       booked_rating: current?.rating ?? null,
       booked_reason: current?.reason ?? null,
       booked_weather: bookedWeather,
-    })
-    .select("id")
-    .single<{ id: string }>();
+    });
 
-  if (error || !data) {
-    console.error("[showings] insert failed:", error?.message);
-    throw new StorageError();
+    return {
+      id,
+      forecastSaved: current !== null,
+      storage: "local",
+    };
+  } catch (error) {
+    console.error(
+      "[showings] local store write failed:",
+      error instanceof Error ? error.message : error,
+    );
+    throw new StorageError("Local showing storage is unavailable.");
   }
-
-  return {
-    id: data.id,
-    forecastSaved: current !== null,
-  };
 }
 
 export async function deleteShowing(id: string): Promise<boolean> {
   const supabase = getSupabaseAdmin();
-  if (!supabase) throw new StorageNotConfiguredError();
+  const useLocalStore = !supabase && isLocalShowingsStoreEnabled();
+  if (!supabase && !useLocalStore) throw new StorageNotConfiguredError();
+
+  if (!supabase) {
+    try {
+      return await deleteLocalShowing(id);
+    } catch (error) {
+      console.error(
+        "[showings] local store delete failed:",
+        error instanceof Error ? error.message : error,
+      );
+      throw new StorageError("Local showing storage is unavailable.");
+    }
+  }
 
   const { data, error } = await supabase
     .from("showings")

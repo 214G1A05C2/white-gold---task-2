@@ -34,15 +34,15 @@ function SlotRow({
     <div
       className={`rounded-2xl border px-4 py-4 transition ${
         isBest
-          ? "border-gold-300/50 bg-gold-50/60"
-          : "border-cream-200/80 bg-white/55 hover:border-cream-300"
+          ? "border-brand-300/50 bg-brand-50/60"
+          : "border-mist-200/80 bg-white/55 hover:border-mist-300"
       }`}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-1 items-start gap-3.5">
           <span
             className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${
-              isBest ? "bg-gold-500 text-white" : "bg-cream-100 text-muted"
+              isBest ? "bg-brand-500 text-white" : "bg-mist-100 text-muted"
             }`}
             aria-label={`Rank ${rank} for this day`}
           >
@@ -53,7 +53,7 @@ function SlotRow({
             <div className="flex flex-wrap items-center gap-2">
               <p className="font-semibold tracking-tight text-ink">{slot.label}</p>
               {isBest && (
-                <span className="rounded-full bg-gold-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                <span className="rounded-full bg-brand-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                   Best
                 </span>
               )}
@@ -63,7 +63,7 @@ function SlotRow({
 
             <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-muted">
               <span className="inline-flex items-center gap-1.5">
-                <WeatherIcon kind={code.kind} className="h-3.5 w-3.5 text-gold-600" />
+                <WeatherIcon kind={code.kind} className="h-3.5 w-3.5 text-brand-600" />
                 {slot.details.weatherLabel}
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -91,7 +91,7 @@ function SlotRow({
           <button
             type="button"
             onClick={() => onBook(slot)}
-            className="min-h-9 rounded-full border border-cream-300 bg-white px-3.5 text-xs font-bold text-ink transition hover:border-gold-300 hover:bg-gold-50"
+            className="min-h-9 rounded-full border border-mist-300 bg-white px-3.5 text-xs font-bold text-ink transition hover:border-brand-300 hover:bg-brand-50"
             aria-label={`Book ${slot.label} on ${formatWeekday(slot.date, "long")}, ${formatMonthDay(slot.date)}`}
           >
             Book
@@ -118,7 +118,7 @@ export function DayCard({ day, isOpen, onToggle, onBook }: DayCardProps) {
         aria-controls={panelId}
         className="flex w-full items-center gap-4 p-4 text-left transition hover:bg-white/60 sm:p-5"
       >
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-50 text-gold-600">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
           <WeatherIcon kind={dayCode.kind} className="h-7 w-7" />
         </span>
 
@@ -129,7 +129,7 @@ export function DayCard({ day, isOpen, onToggle, onBook }: DayCardProps) {
             </h3>
             <span className="text-sm text-muted">{formatMonthDay(day.date)}</span>
             {day.rank !== null && (
-              <span className="rounded-full bg-cream-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted">
+              <span className="rounded-full bg-mist-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted">
                 #{day.rank} day
               </span>
             )}
@@ -137,7 +137,7 @@ export function DayCard({ day, isOpen, onToggle, onBook }: DayCardProps) {
 
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-muted sm:text-sm">
             <span>{dayCode.label}</span>
-            <span className="text-cream-300" aria-hidden="true">
+            <span className="text-mist-300" aria-hidden="true">
               |
             </span>
             <span>
@@ -162,7 +162,7 @@ export function DayCard({ day, isOpen, onToggle, onBook }: DayCardProps) {
         </div>
 
         <span
-          className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border border-cream-200 bg-white text-muted transition-transform ${
+          className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border border-mist-200 bg-white text-muted transition-transform ${
             isOpen ? "rotate-180" : ""
           }`}
           aria-hidden="true"
@@ -180,7 +180,7 @@ export function DayCard({ day, isOpen, onToggle, onBook }: DayCardProps) {
       </button>
 
       <div
-        className={`grid border-t border-cream-200/80 transition-[grid-template-rows] duration-300 ${
+        className={`grid border-t border-mist-200/80 transition-[grid-template-rows] duration-300 ${
           isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
         }`}
       >
@@ -198,7 +198,7 @@ export function DayCard({ day, isOpen, onToggle, onBook }: DayCardProps) {
             </div>
 
             {upcoming.length === 0 && (
-              <p className="rounded-2xl border border-dashed border-cream-300 bg-cream-50 px-4 py-6 text-center text-sm text-muted">
+              <p className="rounded-2xl border border-dashed border-mist-300 bg-mist-50 px-4 py-6 text-center text-sm text-muted">
                 All of today&apos;s showing windows have passed. Check tomorrow&apos;s
                 forecast above.
               </p>

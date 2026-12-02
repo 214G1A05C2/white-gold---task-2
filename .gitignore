@@ -6,6 +6,12 @@
 # testing
 /coverage
 
+# local development fallback for saved showings
+/.data/
+
+# supabase CLI cache
+/supabase/.temp/
+
 # next.js
 /.next/
 /out/

@@ -22,7 +22,7 @@ export function ErrorState({
         compact ? "px-5 py-8" : "px-6 py-12 sm:px-10"
       }`}
     >
-      <span className="grid h-14 w-14 place-items-center rounded-full bg-rust-soft text-rust">
+      <span className="grid h-14 w-14 place-items-center rounded-full bg-danger-soft text-danger">
         <AlertIcon className="h-7 w-7" />
       </span>
       <h3 className={`${compact ? "mt-4 text-lg" : "mt-5 text-xl"} font-semibold text-ink`}>

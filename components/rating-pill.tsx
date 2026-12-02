@@ -2,17 +2,17 @@ import type { Rating } from "@/lib/forecast-types";
 import { RATING_LABELS } from "@/lib/rating";
 
 const styles: Record<Rating, string> = {
-  great: "border-moss/15 bg-moss-soft text-moss",
-  good: "border-gold-300/40 bg-gold-50 text-gold-700",
-  fair: "border-amber/15 bg-amber-soft text-amber",
-  poor: "border-rust/15 bg-rust-soft text-rust",
+  great: "border-success/15 bg-success-soft text-success",
+  good: "border-brand-300/40 bg-brand-50 text-brand-700",
+  fair: "border-warning/15 bg-warning-soft text-warning",
+  poor: "border-danger/15 bg-danger-soft text-danger",
 };
 
 const dots: Record<Rating, string> = {
-  great: "bg-moss",
-  good: "bg-gold-400",
-  fair: "bg-amber",
-  poor: "bg-rust",
+  great: "bg-success",
+  good: "bg-brand-400",
+  fair: "bg-warning",
+  poor: "bg-danger",
 };
 
 interface RatingPillProps {

@@ -29,9 +29,12 @@ export interface SavedShowing {
   forecastStatus: "available" | "stale" | "unavailable";
 }
 
+export type ShowingsStorage = "supabase" | "local";
+
 export interface ShowingsResponse {
   showings: SavedShowing[];
   generatedAt: string;
+  storage: ShowingsStorage;
 }
 
 export interface ApiError {

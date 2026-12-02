@@ -47,12 +47,12 @@ function ShowingCard({
   return (
     <article
       className={`surface p-4 sm:p-5 ${
-        showing.trend === "worsened" ? "!border-rust/30" : ""
+        showing.trend === "worsened" ? "!border-danger/30" : ""
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cream-100 text-gold-700">
+          <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mist-100 text-brand-700">
             <HomeIcon className="h-5 w-5" />
           </span>
           <div className="min-w-0">
@@ -69,7 +69,7 @@ function ShowingCard({
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-rust-soft hover:text-rust"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-danger-soft hover:text-danger"
             aria-label={`Remove showing at ${showing.propertyAddress}`}
           >
             <TrashIcon className="h-4 w-4" />
@@ -80,7 +80,7 @@ function ShowingCard({
               type="button"
               onClick={() => onDelete(showing.id)}
               disabled={deleting}
-              className="inline-flex min-h-8 items-center gap-1 rounded-full bg-rust px-2.5 text-xs font-bold text-white disabled:opacity-60"
+              className="inline-flex min-h-8 items-center gap-1 rounded-full bg-danger px-2.5 text-xs font-bold text-white disabled:opacity-60"
             >
               {deleting && <SpinnerIcon className="h-3 w-3" />}
               Remove
@@ -88,7 +88,7 @@ function ShowingCard({
             <button
               type="button"
               onClick={() => setConfirming(false)}
-              className="min-h-8 rounded-full px-2 text-xs font-semibold text-muted hover:bg-cream-100"
+              className="min-h-8 rounded-full px-2 text-xs font-semibold text-muted hover:bg-mist-100"
             >
               Keep
             </button>
@@ -97,16 +97,16 @@ function ShowingCard({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-cream-100 px-2.5 py-1 text-xs font-semibold text-ink">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-mist-100 px-2.5 py-1 text-xs font-semibold text-ink">
           {relative ?? formatWeekday(showing.showingDate, "short")}
           <span className="text-muted">·</span>
           {formatMonthDay(showing.showingDate)}
         </span>
-        <span className="rounded-full bg-cream-100 px-2.5 py-1 text-xs font-semibold text-ink">
+        <span className="rounded-full bg-mist-100 px-2.5 py-1 text-xs font-semibold text-ink">
           {showing.slotLabel}
         </span>
         {showing.isHappeningNow && (
-          <span className="rounded-full bg-moss-soft px-2.5 py-1 text-xs font-bold text-moss">
+          <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-bold text-success">
             Happening now
           </span>
         )}
@@ -115,13 +115,13 @@ function ShowingCard({
       {showing.trend === "worsened" && (
         <div
           role="status"
-          className="mt-4 rounded-2xl border border-rust/20 bg-rust-soft px-3.5 py-3"
+          className="mt-4 rounded-2xl border border-danger/20 bg-danger-soft px-3.5 py-3"
         >
-          <p className="flex items-center gap-2 text-sm font-bold text-rust">
+          <p className="flex items-center gap-2 text-sm font-bold text-danger">
             <AlertIcon className="h-4 w-4 shrink-0" />
             Forecast has turned bad
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-rust/90">
+          <p className="mt-1 text-xs leading-relaxed text-danger/90">
             {showing.booked && showing.current
               ? `Booked when it looked ${RATING_LABELS[showing.booked.rating]} (${showing.booked.score}). Now ${RATING_LABELS[showing.current.rating]} (${showing.current.score}). ${showing.current.reason}`
               : showing.current?.reason}
@@ -129,10 +129,10 @@ function ShowingCard({
         </div>
       )}
 
-      <div className="mt-4 rounded-2xl border border-cream-200/80 bg-white/60 p-3.5">
+      <div className="mt-4 rounded-2xl border border-mist-200/80 bg-white/60 p-3.5">
         {showing.current ? (
           <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold-50 text-gold-600">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
               <WeatherIcon kind={code!.kind} className="h-6 w-6" />
             </span>
             <div className="min-w-0 flex-1">
@@ -142,7 +142,7 @@ function ShowingCard({
                 </p>
                 <RatingPill rating={showing.current.rating} />
                 {showing.forecastStatus === "stale" && (
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-gold-700">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-brand-700">
                     Last saved
                   </span>
                 )}
@@ -161,7 +161,7 @@ function ShowingCard({
                   </span>
                 )}
                 {showing.trend === "improved" && (
-                  <span className="inline-flex items-center gap-1 font-semibold text-moss">
+                  <span className="inline-flex items-center gap-1 font-semibold text-success">
                     <CheckIcon className="h-3.5 w-3.5" /> Better than booked
                   </span>
                 )}
@@ -198,12 +198,12 @@ export function SavedShowings({
     <section id="saved-showings" className="scroll-mt-24" aria-labelledby="saved-title">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="eyebrow">Your team</p>
+          <p className="eyebrow">Next up</p>
           <h2
             id="saved-title"
             className="mt-1 font-display text-3xl tracking-tight text-ink sm:text-4xl"
           >
-            Saved showings
+            Upcoming showings
           </h2>
           <p className="mt-1 text-sm text-muted">
             {showings.length > 0
@@ -250,18 +250,18 @@ export function SavedShowings({
 
       {!loading && !error && showings.length === 0 && (
         <div className="surface flex flex-col items-center px-6 py-10 text-center">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-gold-50 text-gold-600">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-brand-50 text-brand-600">
             <HomeIcon className="h-7 w-7" />
           </span>
           <h3 className="mt-4 font-display text-2xl text-ink">No showings booked yet</h3>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
-            Pick one of the ranked windows above, or add a property you&apos;re already
-            planning to show.
+            Use Plan a showing to add a property you&apos;re already planning to show, or
+            head back to the planner to pick a ranked window.
           </p>
           <button
             type="button"
             onClick={onAdd}
-            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-cream-300 bg-white px-5 text-sm font-semibold text-ink transition hover:border-gold-300 hover:bg-gold-50"
+            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-mist-300 bg-white px-5 text-sm font-semibold text-ink transition hover:border-brand-300 hover:bg-brand-50"
           >
             <PlusIcon className="h-4 w-4" />
             Plan your first showing

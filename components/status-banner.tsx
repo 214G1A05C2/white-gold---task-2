@@ -21,14 +21,14 @@ export function StatusBanner({
       role="status"
       className={`flex flex-col gap-3 rounded-2xl border px-4 py-3.5 text-sm sm:flex-row sm:items-center sm:justify-between ${
         isWarning
-          ? "border-gold-300/50 bg-gold-50 text-gold-700"
-          : "border-cream-300 bg-white/70 text-ink-soft"
+          ? "border-brand-300/50 bg-brand-50 text-brand-700"
+          : "border-mist-300 bg-white/70 text-ink-soft"
       }`}
     >
       <div className="flex items-start gap-3">
         <span
           className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full ${
-            isWarning ? "bg-gold-100 text-gold-700" : "bg-cream-100 text-muted"
+            isWarning ? "bg-brand-100 text-brand-700" : "bg-mist-100 text-muted"
           }`}
         >
           {isWarning ? (

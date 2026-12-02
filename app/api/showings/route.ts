@@ -95,6 +95,7 @@ export async function POST(request: NextRequest) {
       {
         id: result.id,
         forecastSaved: result.forecastSaved,
+        storage: result.storage,
         message: result.forecastSaved
           ? "Showing saved."
           : "Showing saved, but we couldn't attach a forecast snapshot yet.",

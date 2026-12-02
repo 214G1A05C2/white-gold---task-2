@@ -1,10 +1,10 @@
 import type { Rating } from "@/lib/forecast-types";
 
 const barColors: Record<Rating, string> = {
-  great: "bg-moss",
-  good: "bg-gold-400",
-  fair: "bg-amber",
-  poor: "bg-rust",
+  great: "bg-success",
+  good: "bg-brand-400",
+  fair: "bg-warning",
+  poor: "bg-danger",
 };
 
 interface ScoreMeterProps {
@@ -16,7 +16,7 @@ interface ScoreMeterProps {
 export function ScoreMeter({ score, rating, className = "" }: ScoreMeterProps) {
   return (
     <div
-      className={`h-1.5 w-full overflow-hidden rounded-full bg-cream-200/80 ${className}`}
+      className={`h-1.5 w-full overflow-hidden rounded-full bg-mist-200/80 ${className}`}
       role="img"
       aria-label={`Weather score ${score} out of 100`}
     >
@@ -37,10 +37,10 @@ interface ScoreRingProps {
 }
 
 const ringColors: Record<Rating, string> = {
-  great: "#5f9b78",
-  good: "#d9b96f",
-  fair: "#c08a3c",
-  poor: "#c47a62",
+  great: "#0f766e",
+  good: "#2f8cef",
+  fair: "#b45309",
+  poor: "#b42318",
 };
 
 export function ScoreRing({
@@ -66,7 +66,7 @@ export function ScoreRing({
           cy="28"
           r={radius}
           fill="none"
-          stroke={light ? "rgba(255,255,255,0.16)" : "rgba(23,33,29,0.08)"}
+          stroke={light ? "rgba(255,255,255,0.16)" : "rgba(11,31,51,0.08)"}
           strokeWidth="4"
         />
         <circle
@@ -83,7 +83,7 @@ export function ScoreRing({
       </svg>
       <span
         className={`absolute text-sm font-bold tabular-nums ${
-          light ? "text-gold-100" : "text-ink"
+          light ? "text-brand-100" : "text-ink"
         }`}
       >
         {score}

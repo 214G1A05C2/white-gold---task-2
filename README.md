@@ -18,6 +18,7 @@ Built for the White & Gold AI Solutions Task 2 brief.
 
 ## What it does
 
+- **Three focused pages** with shared navigation: the weather planner, the saved-showings board, and a How it works reference.
 - **City picker** for Toronto, Mississauga, Brampton, Vaughan, Oakville and Milton.
 - **Seven-day outlook** with a ranked score for every day.
 - **Four showing windows per day**: 10 AM–12 PM, 12–2 PM, 2–4 PM and 4–6 PM, all Toronto time.
@@ -30,7 +31,8 @@ Built for the White & Gold AI Solutions Task 2 brief.
 - **Forecast change detection** on saved showings:
   - “Forecast has turned bad” when the current window is poor, has dropped 15+ points, or has fallen two rating bands since booking.
   - “Better than booked” when conditions have meaningfully improved.
-- **Graceful states** for loading, empty, missing Supabase configuration, Open-Meteo failures, stale forecasts and retries.
+- **Graceful states** for loading, empty, missing cloud storage, Open-Meteo failures, stale forecasts and retries.
+- **Blue and slate visual system** with a mobile-first layout, high-contrast cards and clear weather status colours.
 - **Mobile-first layout** with accessible dialogs, keyboard-focus handling and responsive cards.
 
 ## Tech stack
@@ -103,7 +105,9 @@ npm run dev
 
 Open <http://localhost:3000>.
 
-Without Supabase credentials the forecast still works (Open-Meteo needs no key), but the saved-showings section shows a configuration error instead of a list.
+Without Supabase credentials the forecast still works (Open-Meteo needs no key). In development, saved showings automatically fall back to a local JSON file at `.data/showings.json`, so the full add/list/delete flow can be demonstrated before a Supabase project exists. The saved-showings page shows a “Local demo storage is active” notice so this is never mistaken for shared team storage.
+
+The local fallback is deliberately disabled in production unless `SHOWINGS_LOCAL_STORE=1` is set. Use Supabase for the deployed app; a serverless filesystem is not durable shared storage.
 
 ### 6. Verify before submission
 
@@ -119,10 +123,12 @@ Current test count: **31 passing tests** across recommendation, time, forecast-t
 
 | Variable | Required | Exposure | Purpose |
 |---|---|---|---|
-| `SUPABASE_URL` | Yes for saved showings / caching | Server only | Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes for saved showings / caching | Server only | Bypasses RLS for server routes |
+| `SUPABASE_URL` | Yes for deployed saved showings / caching | Server only | Supabase project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes for deployed saved showings / caching | Server only | Bypasses RLS for server routes |
+| `SHOWINGS_LOCAL_STORE` | No | Server only | Set to `1` to allow the local JSON fallback in production |
+| `SHOWINGS_LOCAL_FILE` | No | Server only | Override the local fallback file path (default `.data/showings.json`) |
 
-No other secrets are used. Open-Meteo is public and keyless.
+No other secrets are used. Open-Meteo is public and keyless. The `SHOWINGS_*` variables are for local development only; production should use Supabase.
 
 ## Scoring rules
 
@@ -251,6 +257,8 @@ Implemented in [`lib/showings-service.ts`](lib/showings-service.ts) and the `/ap
 - A showing is flagged **improved** when the score rises 15+ points or the rating rises two bands.
 - Removing a showing uses a confirmation step and a `DELETE /api/showings/[id]` request.
 - Saved showings are **shared by link**: there is no login, so anyone with access to the deployment sees the same team list. This matches the task brief and is documented again in the UI footer.
+- The list response includes `storage: "supabase" | "local"`. The saved-showings page uses this to show a local-demo warning when Supabase is not configured.
+- **Local development fallback:** when `NODE_ENV !== "production"` (or `SHOWINGS_LOCAL_STORE=1`) and Supabase is not configured, `createShowing`, `listUpcomingShowings` and `deleteShowing` use a validated JSON file at `.data/showings.json` instead of throwing a configuration error. Writes are serialized in-process and the file is git-ignored. This is a convenience for demoing the UI, not a replacement for Supabase.
 
 ## API routes
 
@@ -262,20 +270,24 @@ Implemented in [`lib/showings-service.ts`](lib/showings-service.ts) and the `/ap
 | `POST` | `/api/showings` | Save a showing and its forecast snapshot |
 | `DELETE` | `/api/showings/[id]` | Remove a saved showing |
 
-Request bodies are validated with Zod. Errors return a JSON `{ error, code }` shape and appropriate 4xx/5xx status codes.
+Request bodies are validated with Zod. Errors return a JSON `{ error, code }` shape and appropriate 4xx/5xx status codes. Showing responses include `storage: "supabase" | "local"` so the client can be explicit about where the data is stored.
 
 ## Project structure
 
 ```text
 app/
+  page.tsx                       Planner page (forecast and ranked windows)
+  saved/page.tsx                 Saved-showings board
+  how-it-works/page.tsx          Scoring, caching and storage reference
   api/forecast/[city]/route.ts   Forecast endpoint (+ forced refresh)
   api/showings/route.ts          List and create saved showings
   api/showings/[id]/route.ts     Delete a saved showing
   globals.css                    Design tokens, base styles, skeletons
-  layout.tsx                     Metadata and root layout
-  page.tsx                       Home page
+  layout.tsx                     Metadata, shared shell and root layout
 components/
-  planner-app.tsx                Main client state and data wiring
+  site-shell.tsx                 Shared header, page navigation and footer
+  planner-app.tsx                Planner client state and forecast wiring
+  saved-showings-page.tsx        Saved-showings page state and actions
   best-windows.tsx               Top-three window cards
   day-card.tsx                   Expandable seven-day card with ranked slots
   saved-showings.tsx             Saved-showing board and bad-weather flags
@@ -287,6 +299,7 @@ lib/
   weather-service.ts             30-minute cache and stale fallback
   weather-cache.ts               Supabase cache read/write
   showings-service.ts            Saved-showing CRUD and forecast comparison
+  local-showings-store.ts        Development-only JSON fallback storage
   forecast-trend.ts              Worsened/improved/steady logic
   time.ts                        Toronto date and DST-safe time helpers
   slots.ts                       Fixed two-hour showing windows
@@ -322,7 +335,7 @@ All dates and times are handled in `America/Toronto`:
 7. **Open-Meteo is keyless.** No weather API key is stored. The app uses its public forecast endpoint and normalizes the response before caching.
 8. **Heuristic scoring.** The weights are transparent and testable, but they are not trained on historical showing attendance. They are a practical starting point for a realtor workflow.
 9. **Forecast change detection is conservative.** A poor day booked knowingly is not flagged as “turned bad” unless it gets worse; the comparison is against the snapshot taken at booking time.
-10. **Graceful degradation.** Missing Supabase disables saved showings but not the forecast. A weather outage falls back to stale cache. A missing forecast snapshot does not block a booking.
+10. **Graceful degradation.** In development, missing Supabase falls back to a local JSON store so the saved-showings flow remains usable; production without Supabase shows a clear unavailable state. The forecast still works either way. A weather outage falls back to stale cache, and a missing forecast snapshot does not block a booking.
 
 ## Testing
 
@@ -392,6 +405,7 @@ No credentials, tokens or personal data were supplied to the AI assistant, and n
 ## Known limitations / next steps
 
 - The live deployment and video still need to be created before submission.
+- The local JSON fallback is single-machine, in-process only and not durable on serverless hosts. It exists for local demos; production should use Supabase.
 - No authentication or per-agent ownership; the task intentionally uses one shared team list.
 - Weather is city-level, not property-level.
 - No email/SMS/push alerts when a forecast turns bad; the flag is visible when the board is opened.

@@ -233,7 +233,7 @@ export function ShowingDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="dialog-sheet w-full max-w-2xl overflow-hidden rounded-3xl border border-cream-200 bg-cream-50 p-0 text-ink shadow-2xl"
+      className="dialog-sheet w-full max-w-2xl overflow-hidden rounded-3xl border border-mist-200 bg-mist-50 p-0 text-ink shadow-2xl"
       aria-labelledby="showing-dialog-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -244,7 +244,7 @@ export function ShowingDialog({
       }}
     >
       <div className="flex max-h-[92dvh] flex-col">
-        <div className="flex items-start justify-between gap-4 border-b border-cream-200 px-5 py-4 sm:px-6">
+        <div className="flex items-start justify-between gap-4 border-b border-mist-200 px-5 py-4 sm:px-6">
           <div>
             <p className="eyebrow">New showing</p>
             <h2
@@ -261,7 +261,7 @@ export function ShowingDialog({
             type="button"
             onClick={() => !submitting && onClose()}
             disabled={submitting}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-cream-300 bg-white text-muted transition hover:bg-cream-100"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-mist-300 bg-white text-muted transition hover:bg-mist-100"
             aria-label="Close dialog"
           >
             <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
@@ -295,8 +295,8 @@ export function ShowingDialog({
                 maxLength={200}
                 autoComplete="street-address"
                 placeholder="e.g. 42 Maple Crescent, Oakville"
-                className={`h-12 w-full rounded-xl border bg-white px-3.5 text-base text-ink placeholder:text-muted/60 focus:border-gold-400 ${
-                  fieldErrors.propertyAddress ? "border-rust" : "border-cream-300"
+                className={`h-12 w-full rounded-xl border bg-white px-3.5 text-base text-ink placeholder:text-muted/60 focus:border-brand-400 ${
+                  fieldErrors.propertyAddress ? "border-danger" : "border-mist-300"
                 }`}
                 aria-invalid={Boolean(fieldErrors.propertyAddress)}
                 aria-describedby={
@@ -304,7 +304,7 @@ export function ShowingDialog({
                 }
               />
               {fieldErrors.propertyAddress && (
-                <p id="address-error" className="mt-1.5 text-xs font-medium text-rust">
+                <p id="address-error" className="mt-1.5 text-xs font-medium text-danger">
                   {fieldErrors.propertyAddress}
                 </p>
               )}
@@ -316,7 +316,7 @@ export function ShowingDialog({
                   City
                 </label>
                 <div className="relative">
-                  <MapPinIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gold-600" />
+                  <MapPinIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-600" />
                   <select
                     id="showing-city"
                     value={cityId}
@@ -324,7 +324,7 @@ export function ShowingDialog({
                       setCityId(event.target.value as CityId);
                       setFieldErrors((current) => ({ ...current, cityId: undefined }));
                     }}
-                    className="h-12 w-full appearance-none rounded-xl border border-cream-300 bg-white pl-10 pr-9 text-base font-medium text-ink focus:border-gold-400"
+                    className="h-12 w-full appearance-none rounded-xl border border-mist-300 bg-white pl-10 pr-9 text-base font-medium text-ink focus:border-brand-400"
                   >
                     {CITIES.map((city) => (
                       <option key={city.id} value={city.id}>
@@ -347,13 +347,13 @@ export function ShowingDialog({
                   min={today}
                   max={lastDate}
                   onChange={(event) => chooseDate(event.target.value)}
-                  className={`h-12 w-full rounded-xl border bg-white px-3.5 text-base text-ink focus:border-gold-400 ${
-                    fieldErrors.showingDate ? "border-rust" : "border-cream-300"
+                  className={`h-12 w-full rounded-xl border bg-white px-3.5 text-base text-ink focus:border-brand-400 ${
+                    fieldErrors.showingDate ? "border-danger" : "border-mist-300"
                   }`}
                   aria-invalid={Boolean(fieldErrors.showingDate)}
                 />
                 {fieldErrors.showingDate && (
-                  <p className="mt-1.5 text-xs font-medium text-rust">
+                  <p className="mt-1.5 text-xs font-medium text-danger">
                     {fieldErrors.showingDate}
                   </p>
                 )}
@@ -378,10 +378,10 @@ export function ShowingDialog({
                       key={slot.startHour}
                       className={`relative flex min-h-[4.5rem] cursor-pointer flex-col justify-between rounded-xl border p-3 transition ${
                         past
-                          ? "cursor-not-allowed border-cream-200 bg-cream-100/60 opacity-55"
+                          ? "cursor-not-allowed border-mist-200 bg-mist-100/60 opacity-55"
                           : checked
-                            ? "border-gold-400 bg-gold-50 shadow-[0_0_0_1px_var(--color-gold-300)]"
-                            : "border-cream-300 bg-white hover:border-gold-300"
+                            ? "border-brand-400 bg-brand-50 shadow-[0_0_0_1px_var(--color-brand-300)]"
+                            : "border-mist-300 bg-white hover:border-brand-300"
                       }`}
                     >
                       <input
@@ -402,7 +402,7 @@ export function ShowingDialog({
                       <span className="flex items-start justify-between gap-2">
                         <span className="text-sm font-bold text-ink">{slot.label}</span>
                         {checked && !past && (
-                          <span className="grid h-5 w-5 place-items-center rounded-full bg-gold-500 text-white">
+                          <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-500 text-white">
                             <CheckIcon className="h-3 w-3" />
                           </span>
                         )}
@@ -421,7 +421,7 @@ export function ShowingDialog({
                 })}
               </div>
               {fieldErrors.startHour && (
-                <p className="mt-1.5 text-xs font-medium text-rust">
+                <p className="mt-1.5 text-xs font-medium text-danger">
                   {fieldErrors.startHour}
                 </p>
               )}
@@ -441,19 +441,19 @@ export function ShowingDialog({
                 maxLength={80}
                 autoComplete="name"
                 placeholder="Who is hosting?"
-                className={`h-12 w-full rounded-xl border bg-white px-3.5 text-base text-ink placeholder:text-muted/60 focus:border-gold-400 ${
-                  fieldErrors.agentName ? "border-rust" : "border-cream-300"
+                className={`h-12 w-full rounded-xl border bg-white px-3.5 text-base text-ink placeholder:text-muted/60 focus:border-brand-400 ${
+                  fieldErrors.agentName ? "border-danger" : "border-mist-300"
                 }`}
                 aria-invalid={Boolean(fieldErrors.agentName)}
               />
               {fieldErrors.agentName && (
-                <p className="mt-1.5 text-xs font-medium text-rust">
+                <p className="mt-1.5 text-xs font-medium text-danger">
                   {fieldErrors.agentName}
                 </p>
               )}
             </div>
 
-            <div className="rounded-2xl border border-cream-200 bg-white/70 p-3.5">
+            <div className="rounded-2xl border border-mist-200 bg-white/70 p-3.5">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
                   Forecast for this window
@@ -477,7 +477,7 @@ export function ShowingDialog({
 
               {previewState === "idle" && selectedSlot && selectedCode && (
                 <div className="mt-3 flex items-start gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold-50 text-gold-600">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
                     <WeatherIcon kind={selectedCode.kind} className="h-6 w-6" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -509,7 +509,7 @@ export function ShowingDialog({
             {formError && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-xl border border-rust/20 bg-rust-soft px-3.5 py-3 text-sm text-rust"
+                className="flex items-start gap-2 rounded-xl border border-danger/20 bg-danger-soft px-3.5 py-3 text-sm text-danger"
               >
                 <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{formError}</span>
@@ -517,12 +517,12 @@ export function ShowingDialog({
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-cream-200 bg-cream-50/95 px-5 py-3.5 sm:px-6">
+          <div className="flex items-center justify-end gap-2 border-t border-mist-200 bg-mist-50/95 px-5 py-3.5 sm:px-6">
             <button
               type="button"
               onClick={() => !submitting && onClose()}
               disabled={submitting}
-              className="min-h-11 rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-cream-100 disabled:opacity-60"
+              className="min-h-11 rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-mist-100 disabled:opacity-60"
             >
               Cancel
             </button>

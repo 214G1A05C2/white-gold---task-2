@@ -16,11 +16,11 @@ export function Toast({ toast, onDismiss }: ToastProps) {
     <div
       role="status"
       aria-live="polite"
-      className="animate-fade-up fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-start gap-3 rounded-2xl border border-cream-300 bg-white px-4 py-3.5 shadow-[0_20px_60px_-20px_rgba(23,33,29,0.45)] sm:left-auto sm:right-6"
+      className="animate-fade-up fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-start gap-3 rounded-2xl border border-mist-300 bg-white px-4 py-3.5 shadow-[0_20px_60px_-20px_rgba(11,31,51,0.45)] sm:left-auto sm:right-6"
     >
       <span
         className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full ${
-          positive ? "bg-moss-soft text-moss" : "bg-gold-50 text-gold-700"
+          positive ? "bg-success-soft text-success" : "bg-brand-50 text-brand-700"
         }`}
       >
         {positive ? <CheckIcon className="h-4 w-4" /> : <AlertIcon className="h-4 w-4" />}
@@ -29,7 +29,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
       <button
         type="button"
         onClick={onDismiss}
-        className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition hover:bg-cream-100"
+        className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition hover:bg-mist-100"
         aria-label="Dismiss notification"
       >
         <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5" aria-hidden="true">
