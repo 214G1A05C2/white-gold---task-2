@@ -11,6 +11,7 @@ Built for the White & Gold AI Solutions Task 2 brief.
 | **Live app** | _Pending Vercel deployment — replace this line with the deployed URL_ |
 | **GitHub** | https://github.com/214G1A05C2/white-gold---task-2 |
 | **Video walkthrough** | _Add Loom / YouTube / Google Drive link here_ |
+| **Explanation notes** | [EXPLANATION.md](EXPLANATION.md) — talking points, demo script and Q&A |
 | **Author** | Yasaswini |
 | **Email** | 214g1a05c2@srit.ac.in |
 
